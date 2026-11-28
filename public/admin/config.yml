@@ -1,0 +1,154 @@
+# Konfigurasi halaman admin (Sveltia CMS, kompatibel dengan Decap CMS).
+# Ganti OWNER/REPO dengan nama repositori GitHub proyek ini.
+backend:
+  name: github
+  repo: ahmadzarkasih01/landingpage-selangit
+  branch: main
+
+media_folder: public/uploads
+public_folder: /uploads
+
+site_url: https://selangit.example.id
+display_url: https://selangit.example.id
+
+collections:
+  - name: pengaturan
+    label: Pengaturan situs
+    files:
+      - name: situs
+        label: Data kecamatan dan kontak
+        file: src/data/site.json
+        format: json
+        fields:
+          - { name: nama, label: Nama kecamatan, widget: string }
+          - { name: kabupaten, label: Kabupaten, widget: string }
+          - { name: provinsi, label: Provinsi, widget: string }
+          - { name: deskripsi, label: Deskripsi singkat untuk mesin pencari, widget: text }
+          - { name: ringkasan, label: Kalimat pembuka di halaman depan, widget: text }
+          - { name: profil, label: Profil kecamatan (pisahkan paragraf dengan baris kosong), widget: text }
+          - name: batas
+            label: Batas wilayah
+            widget: object
+            fields:
+              - { name: utara, label: Utara, widget: string }
+              - { name: selatan, label: Selatan, widget: string }
+              - { name: barat, label: Barat, widget: string }
+              - { name: timur, label: Timur, widget: string }
+          - name: sambutan
+            label: Sambutan camat (kosongkan teks bila belum ada, blok tidak akan tampil)
+            widget: object
+            fields:
+              - { name: foto, label: Foto resmi camat (tegak, rasio 3:4), widget: image, required: false }
+              - { name: teks, label: Teks sambutan (pisahkan paragraf dengan baris kosong), widget: text, required: false }
+          - name: statistik
+            label: Data ringkas
+            widget: object
+            fields:
+              - { name: penduduk, label: Jumlah penduduk, widget: string }
+              - { name: pendudukKeterangan, label: Keterangan data penduduk (misalnya tahun), widget: string }
+              - { name: luas, label: Luas wilayah (km²), widget: string }
+              - { name: desa, label: Jumlah desa dan kelurahan, widget: string }
+              - { name: desaKeterangan, label: Rincian desa dan kelurahan, widget: string }
+              - { name: hutan, label: Kawasan hutan, widget: string }
+              - { name: kodePos, label: Kode pos, widget: string }
+              - { name: kodeWilayah, label: Kode wilayah, widget: string }
+          - name: lokasi
+            label: Lokasi di peta
+            widget: object
+            fields:
+              - { name: lat, label: Lintang, widget: number, value_type: float }
+              - { name: lon, label: Bujur, widget: number, value_type: float }
+              - { name: ibuKota, label: Ibu kota kecamatan, widget: string }
+          - name: kontak
+            label: Kontak kantor camat
+            widget: object
+            fields:
+              - { name: camat, label: Nama camat, widget: string, required: false }
+              - { name: alamat, label: Alamat kantor, widget: text, required: false }
+              - { name: telepon, label: Telepon, widget: string, required: false }
+              - { name: whatsapp, label: Nomor WhatsApp, widget: string, required: false }
+              - { name: email, label: Email, widget: string, required: false }
+              - { name: jam, label: Jam layanan, widget: string, required: false }
+              - { name: facebook, label: Alamat Facebook, widget: string, required: false }
+              - { name: instagram, label: Alamat Instagram, widget: string, required: false }
+          - { name: catatanSumber, label: Catatan sumber data (tampil di bagian bawah), widget: text }
+
+  - name: berita
+    label: Berita dan pengumuman
+    folder: src/content/berita
+    extension: md
+    create: true
+    identifier_field: judul
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    fields:
+      - { name: judul, label: Judul, widget: string }
+      - { name: tanggal, label: Tanggal, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD" }
+      - { name: jenis, label: Jenis, widget: select, options: [Berita, Pengumuman], default: Berita }
+      - { name: ringkasan, label: Ringkasan satu atau dua kalimat, widget: text }
+      - { name: draft, label: Simpan sebagai draft (belum tampil di situs), widget: boolean, default: false }
+      - { name: body, label: Isi, widget: markdown }
+
+  - name: desa
+    label: Desa dan kelurahan
+    folder: src/content/desa
+    extension: md
+    create: true
+    identifier_field: nama
+    fields:
+      - { name: nama, label: Nama, widget: string }
+      - { name: status, label: Status, widget: select, options: [Desa, Kelurahan], default: Desa }
+      - { name: kepala, label: Nama kepala desa atau lurah, widget: string, required: false }
+      - { name: keterangan, label: Keterangan singkat, widget: string, required: false }
+
+  - name: wisata
+    label: Wisata
+    folder: src/content/wisata
+    extension: md
+    create: true
+    identifier_field: judul
+    fields:
+      - { name: judul, label: Nama tempat, widget: string }
+      - { name: desa, label: Desa, widget: string }
+      - { name: ketinggian, label: Ketinggian atau ukuran, widget: string, required: false }
+      - { name: akses, label: Cara menuju lokasi, widget: text, required: false }
+      - { name: foto, label: Foto, widget: image, required: false }
+      - { name: urutan, label: Urutan tampil (angka kecil tampil lebih dulu), widget: number, value_type: int, default: 100 }
+      - { name: tampil, label: Tampilkan di situs, widget: boolean, default: true }
+      - { name: body, label: Deskripsi, widget: markdown }
+
+  - name: potensi
+    label: Potensi ekonomi
+    folder: src/content/potensi
+    extension: md
+    create: true
+    identifier_field: judul
+    fields:
+      - { name: judul, label: Judul, widget: string }
+      - { name: foto, label: Foto, widget: image, required: false }
+      - { name: urutan, label: Urutan tampil, widget: number, value_type: int, default: 100 }
+      - { name: body, label: Deskripsi, widget: markdown }
+
+  - name: budaya
+    label: Budaya dan tradisi
+    folder: src/content/budaya
+    extension: md
+    create: true
+    identifier_field: judul
+    fields:
+      - { name: judul, label: Judul, widget: string }
+      - { name: foto, label: Foto, widget: image, required: false }
+      - { name: urutan, label: Urutan tampil, widget: number, value_type: int, default: 100 }
+      - { name: body, label: Deskripsi, widget: markdown }
+
+  - name: layanan
+    label: Layanan publik
+    folder: src/content/layanan
+    extension: md
+    create: true
+    identifier_field: judul
+    fields:
+      - { name: judul, label: Nama layanan, widget: string }
+      - { name: lokasi, label: Lokasi, widget: string, required: false }
+      - { name: jam, label: Jam layanan, widget: string, required: false }
+      - { name: urutan, label: Urutan tampil, widget: number, value_type: int, default: 100 }
+      - { name: body, label: Penjelasan (syarat, prosedur, dan sebagainya), widget: markdown }

@@ -1,0 +1,51 @@
+---
+import '@fontsource-variable/public-sans';
+import '@fontsource-variable/source-serif-4';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import site from '../data/site.json';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${site.nama}, ${site.kabupaten}`,
+  description = site.deskripsi,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#123225" />
+  </head>
+  <body>
+    <a
+      href="#isi"
+      class="absolute left-2 top-2 z-50 -translate-y-20 bg-white px-3 py-2 font-semibold focus:translate-y-0"
+    >
+      Langsung ke isi halaman
+    </a>
+    <Header />
+    <main id="isi">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

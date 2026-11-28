@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const berita = await getCollection('berita', (e) => !e.data.draft);
+  return berita.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const tanggal = entry.data.tanggal.toLocaleDateString('id-ID', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
+---
+
+<Base title={`${entry.data.judul}, Kecamatan Selangit`} description={entry.data.ringkasan}>
+  <article class="wadah py-12">
+    <p class="text-sm text-abu">{entry.data.jenis}, {tanggal}</p>
+    <h1 class="mt-1 max-w-[24ch] text-4xl">{entry.data.judul}</h1>
+    <div class="isi mt-6">
+      <Content />
+    </div>
+    <p class="mt-8"><a href="/berita">Kembali ke daftar berita</a></p>
+  </article>
+</Base>

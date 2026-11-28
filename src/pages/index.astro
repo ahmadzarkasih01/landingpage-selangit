@@ -1,0 +1,387 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+
+type Urut = { data: { urutan: number } };
+const urut = (a: Urut, b: Urut) => a.data.urutan - b.data.urutan;
+const denganIsi = async <T extends { id: string }>(daftar: T[]) =>
+  Promise.all(
+    daftar.map(async (e) => ({
+      e: e as any,
+      Content: (await render(e as any)).Content,
+    })),
+  );
+
+const desa = (await getCollection('desa')).sort((a, b) =>
+  a.data.status === b.data.status
+    ? a.data.nama.localeCompare(b.data.nama, 'id')
+    : a.data.status === 'Kelurahan'
+      ? -1
+      : 1,
+);
+const jumlahDesa = desa.filter((d) => d.data.status === 'Desa').length;
+const jumlahKelurahan = desa.length - jumlahDesa;
+const adaKepala = desa.some((d) => d.data.kepala);
+
+const potensi = await denganIsi((await getCollection('potensi')).sort(urut));
+const wisata = await denganIsi(
+  (await getCollection('wisata', (e) => e.data.tampil)).sort(urut),
+);
+const budaya = await denganIsi((await getCollection('budaya')).sort(urut));
+const layanan = await denganIsi((await getCollection('layanan')).sort(urut));
+
+const berita = (await getCollection('berita', (e) => !e.data.draft))
+  .sort((a, b) => b.data.tanggal.valueOf() - a.data.tanggal.valueOf())
+  .slice(0, 3);
+const tanggal = (d: Date) =>
+  d.toLocaleDateString('id-ID', { dateStyle: 'long', timeZone: 'UTC' });
+
+const s = site.statistik;
+const k = site.kontak;
+const { lat, lon } = site.lokasi;
+const bbox = `${lon - 0.22}%2C${lat - 0.2}%2C${lon + 0.23}%2C${lat + 0.25}`;
+const petaEmbed = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lon}`;
+const petaBesar = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=11/${lat}/${lon}`;
+
+const nomorWa = (() => {
+  const d = (k.whatsapp || '').replace(/\D/g, '');
+  return d.startsWith('0') ? `62${d.slice(1)}` : d;
+})();
+const adaKontak = Object.values(k).some((v) => v);
+const profil = site.profil.split(/\n\s*\n/);
+const sambutan = site.sambutan.teks.split(/\n\s*\n/);
+const adaSambutan = sambutan.length > 0;
+---
+
+<Base>
+  <!-- Pembuka -->
+  <section class="relative overflow-hidden bg-white">
+    <div
+      class="kontur absolute inset-0 [mask-image:linear-gradient(to_left,#000_25%,transparent_90%)]"
+      aria-hidden="true"
+    >
+    </div>
+    <div class="wadah relative py-14 md:py-24">
+      <h1 class="max-w-[14ch] text-5xl font-semibold md:text-6xl">{site.nama}</h1>
+      <p class="mt-2 text-lg text-abu">{site.kabupaten}, {site.provinsi}</p>
+      <p class="mt-6 max-w-[58ch] text-lg">{site.ringkasan}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a
+          href="#profil"
+          class="bg-hutan px-5 py-3 font-semibold text-white no-underline hover:bg-hutan-tua hover:text-white"
+        >
+          Lihat profil
+        </a>
+        <a
+          href="#kontak"
+          class="border border-hutan bg-white px-5 py-3 font-semibold text-hutan no-underline hover:bg-kertas"
+        >
+          Hubungi kecamatan
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Profil -->
+  <section id="profil" class="bagian">
+    <div class="wadah">
+      <h2>Profil kecamatan</h2>
+      <div class="mt-6 grid gap-10 lg:grid-cols-[1.1fr_1fr]">
+        <div class="isi">
+          {profil.map((p) => <p>{p}</p>)}
+        </div>
+        <table class="tabel">
+          <caption class="sr-only">Data ringkas Kecamatan Selangit</caption>
+          <tbody>
+            <tr><th scope="row">Kabupaten</th><td>{site.kabupaten}</td></tr>
+            <tr><th scope="row">Luas wilayah</th><td>{s.luas} km²</td></tr>
+            <tr>
+              <th scope="row">Penduduk</th>
+              <td>{s.penduduk} jiwa ({s.pendudukKeterangan})</td>
+            </tr>
+            <tr>
+              <th scope="row">Desa dan kelurahan</th>
+              <td>{s.desa} ({s.desaKeterangan})</td>
+            </tr>
+            <tr><th scope="row">Kawasan hutan</th><td>{s.hutan} dari wilayah</td></tr>
+            <tr><th scope="row">Ibu kota kecamatan</th><td>{site.lokasi.ibuKota}</td></tr>
+            {k.camat && <tr><th scope="row">Camat</th><td>{k.camat}</td></tr>}
+            <tr><th scope="row">Kode pos</th><td>{s.kodePos}</td></tr>
+            <tr><th scope="row">Kode wilayah</th><td>{s.kodeWilayah}</td></tr>
+          </tbody>
+        </table>
+      </div>
+            {
+        adaSambutan && (
+          <aside class="mt-12 grid gap-6 border-t border-garis pt-10 md:grid-cols-[11rem_1fr]" aria-labelledby="judul-sambutan">
+            <figure>
+              {site.sambutan.foto && (
+                <img
+                  src={site.sambutan.foto}
+                  alt={k.camat ? `Foto ${k.camat}` : 'Foto camat'}
+                  loading="lazy"
+                  class="aspect-[3/4] w-40 object-cover md:w-full"
+                />
+              )}
+              <figcaption class="mt-2 text-[0.95rem]">
+                {k.camat && <strong class="block font-semibold">{k.camat}</strong>}
+                <span class="text-abu">Camat {site.nama.replace('Kecamatan ', '')}</span>
+              </figcaption>
+            </figure>
+            <div>
+              <h3 id="judul-sambutan" class="text-2xl">Sambutan camat</h3>
+              <div class="isi mt-3">
+                {sambutan.map((p) => <p>{p}</p>)}
+              </div>
+            </div>
+          </aside>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Letak -->
+  <section id="letak" class="bagian bg-white">
+    <div class="wadah">
+      <h2>Letak dan batas wilayah</h2>
+      <p class="pengantar">
+        Selangit dilalui jalur Lintas Sumatera ke arah Jambi dan berbatasan langsung dengan Kota
+        Lubuklinggau.
+      </p>
+      <div class="grid gap-8 lg:grid-cols-[1fr_1.6fr]">
+        <table class="tabel self-start">
+          <caption class="sr-only">Batas wilayah</caption>
+          <tbody>
+            <tr><th scope="row">Utara</th><td>{site.batas.utara}</td></tr>
+            <tr><th scope="row">Selatan</th><td>{site.batas.selatan}</td></tr>
+            <tr><th scope="row">Barat</th><td>{site.batas.barat}</td></tr>
+            <tr><th scope="row">Timur</th><td>{site.batas.timur}</td></tr>
+          </tbody>
+        </table>
+        <div>
+          <iframe
+            title="Peta lokasi Kelurahan Selangit"
+            src={petaEmbed}
+            loading="lazy"
+            class="h-80 w-full border border-garis"></iframe>
+          <p class="mt-2 text-sm text-abu">
+            Penanda menunjukkan Kelurahan Selangit, ibu kota kecamatan.
+            <a href={petaBesar}>Buka peta yang lebih besar</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Desa -->
+  <section id="desa" class="bagian">
+    <div class="wadah">
+      <h2>Desa dan kelurahan</h2>
+      <p class="pengantar">
+        Kecamatan Selangit terdiri atas {jumlahDesa} desa dan {jumlahKelurahan} kelurahan.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="tabel">
+          <thead>
+            <tr>
+              <th scope="col">Nama</th>
+              <th scope="col">Status</th>
+              {adaKepala && <th scope="col">Kepala desa</th>}
+              <th scope="col">Keterangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              desa.map((d) => (
+                <tr>
+                  <th scope="row">{d.data.nama}</th>
+                  <td>{d.data.status}</td>
+                  {adaKepala && <td>{d.data.kepala}</td>}
+                  <td>{d.data.keterangan}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Potensi -->
+  <section id="potensi" class="bagian bg-white">
+    <div class="wadah">
+      <h2>Potensi ekonomi</h2>
+      <p class="pengantar">
+        Perekonomian warga bertumpu pada kebun dan peternakan. Kopi, karet, dan sawit tumbuh di
+        lahan yang berdampingan dengan hutan.
+      </p>
+      <div class="grid gap-6 sm:grid-cols-2">
+        {
+          potensi.map(({ e, Content }) => (
+            <article class="border-t-4 border-hutan bg-kertas p-5">
+              <h3 class="text-xl">{e.data.judul}</h3>
+              {e.data.foto && (
+                <img src={e.data.foto} alt="" loading="lazy" class="mt-3 aspect-[4/3] w-full object-cover" />
+              )}
+              <div class="isi mt-2">
+                <Content />
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Wisata -->
+  <section id="wisata" class="bagian">
+    <div class="wadah">
+      <h2>Wisata alam</h2>
+      <p class="pengantar">
+        Air terjun tersembunyi di perbukitan Bukit Barisan menjadi daya tarik utama. Informasi
+        akses dihimpun dari pemberitaan, jadi periksa kondisi jalan sebelum berkunjung.
+      </p>
+      {
+        wisata.length === 0 ? (
+          <p class="kosong">Daftar wisata sedang disiapkan.</p>
+        ) : (
+          <div class="grid gap-8">
+            {wisata.map(({ e, Content }) => (
+              <article class="grid gap-5 border-t border-garis pt-8 md:grid-cols-[18rem_1fr]">
+                {e.data.foto ? (
+                  <img src={e.data.foto} alt="" loading="lazy" class="aspect-[4/3] w-full object-cover" />
+                ) : (
+                  <div class="kontur aspect-[4/3] w-full border border-garis bg-white" aria-hidden="true" />
+                )}
+                <div>
+                  <h3 class="text-2xl">{e.data.judul}</h3>
+                  <dl class="mt-3 grid grid-cols-[7rem_1fr] gap-x-4 gap-y-1 text-[0.95rem]">
+                    <dt class="font-semibold">Desa</dt>
+                    <dd>{e.data.desa}</dd>
+                    {e.data.ketinggian && (
+                      <>
+                        <dt class="font-semibold">Ketinggian</dt>
+                        <dd>{e.data.ketinggian}</dd>
+                      </>
+                    )}
+                    {e.data.akses && (
+                      <>
+                        <dt class="font-semibold">Akses</dt>
+                        <dd>{e.data.akses}</dd>
+                      </>
+                    )}
+                  </dl>
+                  <div class="isi mt-4">
+                    <Content />
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Budaya -->
+  <section id="budaya" class="bagian bg-white">
+    <div class="wadah">
+      <h2>Budaya dan tradisi</h2>
+      {
+        budaya.length === 0 ? (
+          <p class="kosong">Catatan budaya sedang disiapkan.</p>
+        ) : (
+          <div class="mt-6 grid gap-6">
+            {budaya.map(({ e, Content }) => (
+              <article>
+                <h3 class="text-xl">{e.data.judul}</h3>
+                <div class="isi mt-2">
+                  <Content />
+                </div>
+              </article>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Layanan -->
+  <section id="layanan" class="bagian">
+    <div class="wadah">
+      <h2>Layanan publik</h2>
+      <p class="pengantar">Fasilitas dan layanan yang tersedia bagi warga Kecamatan Selangit.</p>
+      {
+        layanan.length === 0 ? (
+          <p class="kosong">Informasi layanan sedang disiapkan.</p>
+        ) : (
+          <div class="grid gap-6 sm:grid-cols-2">
+            {layanan.map(({ e, Content }) => (
+              <article class="border-t-4 border-kopi bg-white p-5">
+                <h3 class="text-xl">{e.data.judul}</h3>
+                {(e.data.lokasi || e.data.jam) && (
+                  <p class="mt-1 text-[0.95rem] text-abu">
+                    {[e.data.lokasi, e.data.jam].filter(Boolean).join(', ')}
+                  </p>
+                )}
+                <div class="isi mt-2">
+                  <Content />
+                </div>
+              </article>
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Berita -->
+  <section id="berita" class="bagian bg-white">
+    <div class="wadah">
+      <h2>Berita dan pengumuman</h2>
+      {
+        berita.length === 0 ? (
+          <p class="kosong mt-6">Belum ada berita atau pengumuman. Informasi terbaru akan dimuat di sini.</p>
+        ) : (
+          <ul class="mt-6 divide-y divide-garis border-y border-garis">
+            {berita.map((b) => (
+              <li class="py-4">
+                <p class="text-sm text-abu">
+                  {b.data.jenis}, <time datetime={b.data.tanggal.toISOString().slice(0, 10)}>{tanggal(b.data.tanggal)}</time>
+                </p>
+                <h3 class="mt-1 text-xl">
+                  <a href={`/berita/${b.id}`}>{b.data.judul}</a>
+                </h3>
+                <p class="mt-1 max-w-[68ch]">{b.data.ringkasan}</p>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+      {berita.length > 0 && <p class="mt-4"><a href="/berita">Lihat semua berita dan pengumuman</a></p>}
+    </div>
+  </section>
+
+  <!-- Kontak -->
+  <section id="kontak" class="bagian">
+    <div class="wadah">
+      <h2>Kontak kecamatan</h2>
+      {
+        adaKontak ? (
+          <dl class="mt-6 grid max-w-2xl grid-cols-[8rem_1fr] gap-x-4 gap-y-3">
+            {k.alamat && (<><dt class="font-semibold">Alamat kantor</dt><dd>{k.alamat}</dd></>)}
+            {k.jam && (<><dt class="font-semibold">Jam layanan</dt><dd>{k.jam}</dd></>)}
+            {k.telepon && (<><dt class="font-semibold">Telepon</dt><dd><a href={`tel:${k.telepon.replace(/[^\d+]/g, '')}`}>{k.telepon}</a></dd></>)}
+            {nomorWa && (<><dt class="font-semibold">WhatsApp</dt><dd><a href={`https://wa.me/${nomorWa}`}>{k.whatsapp}</a></dd></>)}
+            {k.email && (<><dt class="font-semibold">Email</dt><dd><a href={`mailto:${k.email}`}>{k.email}</a></dd></>)}
+            {k.facebook && (<><dt class="font-semibold">Facebook</dt><dd><a href={k.facebook}>{k.facebook}</a></dd></>)}
+            {k.instagram && (<><dt class="font-semibold">Instagram</dt><dd><a href={k.instagram}>{k.instagram}</a></dd></>)}
+          </dl>
+        ) : (
+          <p class="kosong mt-6">Alamat dan kontak kantor camat akan ditambahkan.</p>
+        )
+      }
+    </div>
+  </section>
+</Base>

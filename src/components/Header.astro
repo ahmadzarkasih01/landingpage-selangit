@@ -1,0 +1,61 @@
+---
+import site from '../data/site.json';
+
+const menu = [
+  { href: '/#profil', teks: 'Profil' },
+  { href: '/#letak', teks: 'Letak' },
+  { href: '/#desa', teks: 'Desa' },
+  { href: '/#potensi', teks: 'Potensi' },
+  { href: '/#wisata', teks: 'Wisata' },
+  { href: '/#budaya', teks: 'Budaya' },
+  { href: '/#layanan', teks: 'Layanan' },
+  { href: '/berita', teks: 'Berita' },
+  { href: '/#kontak', teks: 'Kontak' },
+];
+---
+
+<header class="border-b border-garis bg-white">
+  <div class="bg-hutan-tua text-sm text-white">
+    <div class="wadah py-1.5">{site.kabupaten}, {site.provinsi}</div>
+  </div>
+  <div class="wadah flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-4">
+    <a href="/" class="block no-underline hover:no-underline">
+      <span class="block font-serif text-2xl font-semibold leading-tight text-hutan-tua">
+        {site.nama}
+      </span>
+    </a>
+
+    <nav aria-label="Menu utama" class="hidden lg:block">
+      <ul class="flex flex-wrap gap-x-5 gap-y-1">
+        {
+          menu.map((m) => (
+            <li>
+              <a href={m.href} class="py-1 text-[0.95rem] font-medium text-tinta no-underline hover:text-hutan hover:underline">
+                {m.teks}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <details class="w-full lg:hidden">
+      <summary class="cursor-pointer select-none border border-garis px-3 py-2 font-medium">
+        Menu
+      </summary>
+      <nav aria-label="Menu utama">
+        <ul class="mt-2 grid grid-cols-2 gap-x-4 border-t border-garis pt-2 sm:grid-cols-3">
+          {
+            menu.map((m) => (
+              <li>
+                <a href={m.href} class="block py-2 text-tinta no-underline hover:text-hutan hover:underline">
+                  {m.teks}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>

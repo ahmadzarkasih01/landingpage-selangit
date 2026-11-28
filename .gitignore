@@ -1,0 +1,34 @@
+# Hasil build dan cache Astro (dibuat ulang otomatis)
+dist/
+.astro/
+
+# Paket yang dipasang dengan npm install
+node_modules/
+
+# Log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Rahasia dan pengaturan lokal. Jangan pernah di-push.
+.env
+.env.*
+!.env.example
+
+# Folder bantu hosting
+.wrangler/
+.netlify/
+.vercel/
+
+# Sistem operasi dan editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Berkas sementara
+__pycache__/
+*.pyc
+*.zip

@@ -1,0 +1,44 @@
+{
+  "nama": "Kecamatan Selangit",
+  "kabupaten": "Kabupaten Musi Rawas",
+  "provinsi": "Provinsi Sumatera Selatan",
+  "deskripsi": "Informasi resmi tentang wilayah, desa, potensi, wisata, dan layanan di Kecamatan Selangit, Kabupaten Musi Rawas, Sumatera Selatan.",
+  "ringkasan": "Kecamatan Selangit terletak di Kabupaten Musi Rawas, berbatasan dengan Kota Lubuklinggau dan Provinsi Bengkulu. Sebagian besar wilayahnya berupa kawasan hutan dengan perbukitan, kebun kopi dan karet, serta air terjun yang masih alami.",
+  "profil": "Kecamatan Selangit berada di bagian barat Kabupaten Musi Rawas. Wilayahnya berbatasan dengan Kota Lubuklinggau di selatan dan Provinsi Bengkulu di barat, serta dilalui jalur Lintas Sumatera.\n\nSekitar 60% wilayah kecamatan berupa kawasan hutan, termasuk kawasan konservasi Taman Nasional Kerinci Seblat dan hutan produksi terbatas. Warga menanam karet dan kopi, kini juga kelapa sawit, sementara perbukitan di sekitarnya menyimpan air terjun yang mulai dikenal pengunjung.",
+  "batas": {
+    "utara": "Kecamatan Karang Jaya",
+    "selatan": "Kota Lubuklinggau",
+    "barat": "Provinsi Bengkulu",
+    "timur": "Kecamatan STL Ulu Terawas"
+  },
+  "sambutan": {
+    "foto": "",
+    "teks": ""
+  },
+  "statistik": {
+    "penduduk": "20.457",
+    "pendudukKeterangan": "perkiraan pertengahan 2025",
+    "luas": "717,34",
+    "desa": "12",
+    "desaKeterangan": "11 desa dan 1 kelurahan",
+    "hutan": "sekitar 60%",
+    "kodePos": "31625",
+    "kodeWilayah": "16.05.11"
+  },
+  "lokasi": {
+    "lat": -3.1487,
+    "lon": 102.8118,
+    "ibuKota": "Kelurahan Selangit"
+  },
+  "kontak": {
+    "camat": "",
+    "alamat": "",
+    "telepon": "",
+    "whatsapp": "",
+    "email": "",
+    "jam": "",
+    "facebook": "",
+    "instagram": ""
+  },
+  "catatanSumber": "Data ringkas dihimpun dari publikasi BPS Kabupaten Musi Rawas dan sumber publik. Perbarui dengan data resmi terbaru dari kantor kecamatan."
+}

@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import site from '../../data/site.json';
+
+const berita = (await getCollection('berita', (e) => !e.data.draft)).sort(
+  (a, b) => b.data.tanggal.valueOf() - a.data.tanggal.valueOf(),
+);
+const tanggal = (d: Date) =>
+  d.toLocaleDateString('id-ID', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+<Base title={`Berita dan pengumuman, ${site.nama}`}>
+  <section class="wadah py-12">
+    <h1 class="text-4xl">Berita dan pengumuman</h1>
+    {
+      berita.length === 0 ? (
+        <p class="kosong mt-6">Belum ada berita atau pengumuman.</p>
+      ) : (
+        <ul class="mt-6 divide-y divide-garis border-y border-garis">
+          {berita.map((b) => (
+            <li class="py-4">
+              <p class="text-sm text-abu">
+                {b.data.jenis}, <time datetime={b.data.tanggal.toISOString().slice(0, 10)}>{tanggal(b.data.tanggal)}</time>
+              </p>
+              <h2 class="mt-1 text-xl">
+                <a href={`/berita/${b.id}`}>{b.data.judul}</a>
+              </h2>
+              <p class="mt-1 max-w-[68ch]">{b.data.ringkasan}</p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p class="mt-6"><a href="/">Kembali ke beranda</a></p>
+  </section>
+</Base>
