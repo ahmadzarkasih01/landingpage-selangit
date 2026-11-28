@@ -1,5 +1,6 @@
 ---
 import site from '../data/site.json';
+import { u } from '../lib/url';
 const tahun = new Date().getFullYear();
 ---
 
@@ -12,11 +13,11 @@ const tahun = new Date().getFullYear();
     </div>
     <nav aria-label="Tautan di bagian bawah">
       <ul class="grid grid-cols-2 gap-y-1 text-[0.95rem]">
-        <li><a class="text-white underline-offset-4 hover:text-white hover:underline" href="/#profil">Profil</a></li>
-        <li><a class="text-white underline-offset-4 hover:text-white hover:underline" href="/#desa">Desa dan kelurahan</a></li>
-        <li><a class="text-white underline-offset-4 hover:text-white hover:underline" href="/#wisata">Wisata</a></li>
-        <li><a class="text-white underline-offset-4 hover:text-white hover:underline" href="/berita">Berita dan pengumuman</a></li>
-        <li><a class="text-white underline-offset-4 hover:text-white hover:underline" href="/#kontak">Kontak</a></li>
+        <li><a class="text-white underline-offset-4 hover:text-white hover:underline" href={u('/#profil')}>Profil</a></li>
+        <li><a class="text-white underline-offset-4 hover:text-white hover:underline" href={u('/#desa')}>Desa dan kelurahan</a></li>
+        <li><a class="text-white underline-offset-4 hover:text-white hover:underline" href={u('/#wisata')}>Wisata</a></li>
+        <li><a class="text-white underline-offset-4 hover:text-white hover:underline" href={u('/berita')}>Berita dan pengumuman</a></li>
+        <li><a class="text-white underline-offset-4 hover:text-white hover:underline" href={u('/#kontak')}>Kontak</a></li>
       </ul>
     </nav>
   </div>

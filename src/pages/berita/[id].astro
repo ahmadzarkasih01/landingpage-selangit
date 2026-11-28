@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import { u } from '../../lib/url';
 
 export async function getStaticPaths() {
   const berita = await getCollection('berita', (e) => !e.data.draft);
@@ -22,6 +23,6 @@ const tanggal = entry.data.tanggal.toLocaleDateString('id-ID', {
     <div class="isi mt-6">
       <Content />
     </div>
-    <p class="mt-8"><a href="/berita">Kembali ke daftar berita</a></p>
+    <p class="mt-8"><a href={u('/berita')}>Kembali ke daftar berita</a></p>
   </article>
 </Base>

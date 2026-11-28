@@ -20,6 +20,7 @@ collections:
         file: src/data/site.json
         format: json
         fields:
+          - { name: versiContoh, label: Tampilkan pita "contoh rancangan" dan sembunyikan dari Google (matikan saat situs sudah resmi), widget: boolean, default: true }
           - { name: nama, label: Nama kecamatan, widget: string }
           - { name: kabupaten, label: Kabupaten, widget: string }
           - { name: provinsi, label: Provinsi, widget: string }

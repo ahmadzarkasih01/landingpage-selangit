@@ -1,16 +1,17 @@
 ---
 import site from '../data/site.json';
+import { u } from '../lib/url';
 
 const menu = [
-  { href: '/#profil', teks: 'Profil' },
-  { href: '/#letak', teks: 'Letak' },
-  { href: '/#desa', teks: 'Desa' },
-  { href: '/#potensi', teks: 'Potensi' },
-  { href: '/#wisata', teks: 'Wisata' },
-  { href: '/#budaya', teks: 'Budaya' },
-  { href: '/#layanan', teks: 'Layanan' },
-  { href: '/berita', teks: 'Berita' },
-  { href: '/#kontak', teks: 'Kontak' },
+  { href: u('/#profil'), teks: 'Profil' },
+  { href: u('/#letak'), teks: 'Letak' },
+  { href: u('/#desa'), teks: 'Desa' },
+  { href: u('/#potensi'), teks: 'Potensi' },
+  { href: u('/#wisata'), teks: 'Wisata' },
+  { href: u('/#budaya'), teks: 'Budaya' },
+  { href: u('/#layanan'), teks: 'Layanan' },
+  { href: u('/berita'), teks: 'Berita' },
+  { href: u('/#kontak'), teks: 'Kontak' },
 ];
 ---
 
@@ -19,7 +20,7 @@ const menu = [
     <div class="wadah py-1.5">{site.kabupaten}, {site.provinsi}</div>
   </div>
   <div class="wadah flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-4">
-    <a href="/" class="block no-underline hover:no-underline">
+    <a href={u('/')} class="block no-underline hover:no-underline">
       <span class="block font-serif text-2xl font-semibold leading-tight text-hutan-tua">
         {site.nama}
       </span>
